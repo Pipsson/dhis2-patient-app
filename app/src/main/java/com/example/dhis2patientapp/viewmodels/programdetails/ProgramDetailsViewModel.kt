@@ -1,5 +1,6 @@
 package com.example.dhis2patientapp.viewmodels.programdetails
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import com.example.dhis2patientapp.data.models.ProgramModel
 import com.example.dhis2patientapp.data.repository.ProgramRepository
@@ -36,6 +37,35 @@ class ProgramDetailsViewModel(
                 loading = false, errorMessage = e.message
             )
 
+        }
+    }
+    fun loadRegistrationAttributes(programId: String) {
+
+        try {
+
+            val attributes =
+                repository.getProgramTrackedEntityAttributes(programId)
+
+            attributes.forEach { attribute ->
+
+                Log.d(
+                    "ProgramAttributes",
+                    "Program attribute: ${attribute.displayName()}"
+                )
+
+                Log.d(
+                    "ProgramAttributes",
+                    "Tracked attribute UID: ${attribute.trackedEntityAttribute()?.uid()}"
+                )
+            }
+
+        } catch (e: Exception) {
+
+            Log.e(
+                "ProgramAttributes",
+                "Failed to load attributes",
+                e
+            )
         }
     }
 }

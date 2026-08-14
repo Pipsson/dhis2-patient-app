@@ -44,10 +44,10 @@ fun ProgramDetailsScreen(
     )
 
     val state  by viewModel.state.collectAsState()
-
-
     LaunchedEffect(programId) {
+
         viewModel.loadProgram(programId)
+        viewModel.loadRegistrationAttributes(programId)
     }
 
     Column(

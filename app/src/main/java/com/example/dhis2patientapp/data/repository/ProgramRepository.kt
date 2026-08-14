@@ -1,6 +1,8 @@
 package com.example.dhis2patientapp.data.repository
 
 import com.example.dhis2patientapp.data.models.ProgramModel
+import com.example.dhis2patientapp.data.models.RegistrationField
+import com.example.dhis2patientapp.data.models.RegistrationFieldType
 import org.hisp.dhis.android.core.D2
 
 class ProgramRepository(
@@ -28,6 +30,26 @@ class ProgramRepository(
             name = program.name() ?: " ",
             shortName = program.shortName() ?: "",
             description = program.description() ?: ""
+
         )
+    }
+
+    fun getProgramTrackedEntityAttributes(programId: String) =
+        d2.programModule().programTrackedEntityAttributes().byProgram().eq(programId).blockingGet()
+
+
+    fun getRegistrationFields(
+        programId: String
+    ): List<RegistrationField> {
+
+        return getProgramTrackedEntityAttributes(programId).map { attribute ->
+
+                RegistrationField(
+                    attributeUid = attribute.trackedEntityAttribute()?.uid() ?: "null",
+                    label = attribute.displayShortName() ?: attribute.displayName() ?: "",
+                    valueType = RegistrationFieldType.TEXT,
+                    mandatory = attribute.mandatory() ?: false,
+                )
+            }
     }
 }

@@ -52,7 +52,6 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
                 },
 
                 onFailure = { error ->
-
                     _state.value = _state.value.copy(
                         isLoading = false,
                         errorMessage = error.toString()

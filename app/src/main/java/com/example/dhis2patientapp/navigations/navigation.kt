@@ -11,6 +11,7 @@ import com.example.dhis2patientapp.ui_part.MetadataScreen
 import com.example.dhis2patientapp.ui_part.OrganisationUnitScreen
 import com.example.dhis2patientapp.ui_part.ProgramDetailsScreen
 import com.example.dhis2patientapp.ui_part.ProgramsScreen
+import com.example.dhis2patientapp.ui_part.RegisterClientScreen
 import com.example.dhis2patientapp.ui_part.SplashScreen
 
 @Composable
@@ -54,11 +55,7 @@ fun AppNavigation() {
             OrganisationUnitScreen()
         }
         composable("programs") {
-
             ProgramsScreen(
-                onBackClick = {
-                    navController.popBackStack()
-                },
                 onProgramSelected = { program ->
                     navController.navigate(
                         "program/${program.id}"
@@ -69,13 +66,9 @@ fun AppNavigation() {
 
 
         composable("metadata") {
-
             MetadataScreen(
-
                 onCompleted = {
-
                     navController.navigate("organisationUnits") {
-
                         popUpTo("metadata") {
                             inclusive = true
                         }
@@ -98,19 +91,32 @@ fun AppNavigation() {
                 },
                 programId = programId,
                 onRegisterClient = {
+                    navController.navigate(
+                        "register/$programId"
+                    )
+                }
+            )
+        }
+        composable("register/{programId}") { backStackEntry ->
+
+            val programId =
+                backStackEntry.arguments
+                    ?.getString("programId")
+                    ?: return@composable
+
+            RegisterClientScreen(
+                programId = programId,
+                onBackClick = {
+                    navController.popBackStack()
                 }
             )
         }
 
 
         composable("login") {
-
             LoginScreen(
-
                 onSuccess = {
-
                     navController.navigate("metadata") {
-
                         popUpTo("login") {
                             inclusive = true
                         }
@@ -124,11 +130,8 @@ fun AppNavigation() {
         }
 
         composable("home") {
-
             HomeScreen()
-
         }
-
     }
 
 }

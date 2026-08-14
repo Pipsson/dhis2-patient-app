@@ -49,15 +49,6 @@ fun MetadataScreen(
             onCompleted()
         }
     }
-    LaunchedEffect(state.status) {
-
-        Log.d("MetadataScreen", "Status = ${state.status}")
-
-        if (state.status == MetadataDownloadStatus.COMPLETED) {
-            delay(3000)
-            onCompleted()
-        }
-    }
     Column(
         modifier = Modifier
             .fillMaxSize()
