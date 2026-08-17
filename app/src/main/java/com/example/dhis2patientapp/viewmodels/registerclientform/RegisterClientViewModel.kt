@@ -6,12 +6,18 @@ import com.example.dhis2patientapp.data.models.RegistrationField
 import com.example.dhis2patientapp.data.repository.ProgramRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.hisp.dhis.android.core.enrollment.EnrollmentCreateProjection
+import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstanceCreateProjection
+import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstanceObjectRepository
 
 data class RegistrationFormState(
     val fields: List<RegistrationField> = emptyList(),
     val loading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val saving: Boolean = false,
+    val saved: Boolean = false
 )
+
 
 class RegisterClientViewModel(
     private val repository: ProgramRepository
@@ -39,19 +45,49 @@ class RegisterClientViewModel(
 
     }
 
+    fun registerClient(
+        programId: String,
+        organisationUnit: String,
+        fields: List<RegistrationField>
+    ) {
+        _state.value = _state.value.copy(
+            loading = true, errorMessage = null
+        )
+        try {
+            val teiProjection =
+                TrackedEntityInstanceCreateProjection.create(
+                    organisationUnitUid,
+                    trackedEntityTypeUid
+                )
+            val enrollmentProjection =
+                EnrollmentCreateProjection.create(
+                    organisationUnitUid,
+                    programId,
+                    trackedEntityInstanceUid
+                )
+            
+            _state.value = _state.value.copy(
+                saving = false, saved = true
+            )
+
+        } catch (e: Exception) {
+            _state.value = _state.value.copy(
+                loading = false, errorMessage = e.message
+            )
+        }
+    }
+
     fun updateFieldValue(
         attributeUid: String, value: String
     ) {
         _state.value = _state.value.copy(
-            fields = _state.value.fields.map
-                { field ->
-                    if ( field.attributeUid == attributeUid){
-                        field.copy(value = value)
-                    }
-                    else{
-                        field
-                    }
+            fields = _state.value.fields.map { field ->
+                if (field.attributeUid == attributeUid) {
+                    field.copy(value = value)
+                } else {
+                    field
                 }
+            }
 
         )
 
