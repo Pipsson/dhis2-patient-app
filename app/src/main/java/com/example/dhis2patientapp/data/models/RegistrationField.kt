@@ -1,18 +1,11 @@
 package com.example.dhis2patientapp.data.models
 
-enum class RegistrationFieldType{
-    TEXT,
-    DATE,
-    INTEGER,
-    BOOLEAN,
-    OPTION_SET,
-    GEOLOCATION
-}
+import org.hisp.dhis.android.core.common.ValueType
 
 data class RegistrationField (
     val attributeUid: String,
     val label: String,
-    val valueType: RegistrationFieldType,
+    val valueType: ValueType,
     val mandatory: Boolean,
     val value: String = ""
 )

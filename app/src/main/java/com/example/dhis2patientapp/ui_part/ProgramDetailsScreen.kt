@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -23,6 +25,8 @@ import com.example.dhis2patientapp.DHIS2Application
 import com.example.dhis2patientapp.viewmodels.programdetails.ProgramDetailsViewModel
 import com.example.dhis2patientapp.viewmodels.programdetails.ProgramDetailsViewModelFactory
 import com.example.dhis2patientapp.viewmodels.programs.ProgramViewModelFactory
+import org.hisp.dhis.mobile.ui.designsystem.component.Button
+import org.hisp.dhis.mobile.ui.designsystem.component.ButtonStyle
 import org.hisp.dhis.mobile.ui.designsystem.component.TopBar
 import org.hisp.dhis.mobile.ui.designsystem.component.TopBarActionIcon
 import org.hisp.dhis.mobile.ui.designsystem.component.TopBarType
@@ -31,6 +35,7 @@ import org.hisp.dhis.mobile.ui.designsystem.component.TopBarType
 fun ProgramDetailsScreen(
     programId: String,
     onRegisterClient: () -> Unit,
+    onRegisteredClients: () -> Unit,
     onBackClick: () -> Unit,
 
 ) {
@@ -52,10 +57,10 @@ fun ProgramDetailsScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.width(200.dp)
     ) {
         TopBar(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.width(400.dp),
             title = { Text(text = state.program?.name ?: "Program") },
             type = TopBarType.DEFAULT,
             actions = {},
@@ -77,7 +82,7 @@ fun ProgramDetailsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp)
+                .padding(64.dp)
         ) {
 
             Text(
@@ -89,10 +94,22 @@ fun ProgramDetailsScreen(
             )
 
             Button(
-                onClick = onRegisterClient
+                onClick = onRegisterClient,
+                modifier = Modifier.fillMaxWidth()
+
             ) {
                 Text("Register New Client")
             }
+
+
+            Button(
+
+                style = ButtonStyle.FILLED,
+                text = "Registered Clients",
+                onClick = onRegisteredClients,
+                enabled = true,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

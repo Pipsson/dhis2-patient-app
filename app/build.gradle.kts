@@ -42,6 +42,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.compose.foundation)
     implementation("org.hisp.dhis.mobile:designsystem-android:0.4.1")
     implementation("org.hisp.dhis:android-core:1.14.1")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")

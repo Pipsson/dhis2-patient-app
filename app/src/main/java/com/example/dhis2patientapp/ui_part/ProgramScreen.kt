@@ -87,7 +87,7 @@ fun ProgramsScreen(
                .fillMaxSize()
                .padding(24.dp)
        ) {
-           when {            // Registration form will be added here.
+           when {
 
 
                state.loading -> {

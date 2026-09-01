@@ -1,5 +1,6 @@
 package com.example.dhis2patientapp.ui_part
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -25,16 +27,19 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.dhis2patientapp.DHIS2Application
-import com.example.dhis2patientapp.data.models.RegistrationFieldType
+import com.example.dhis2patientapp.data.models.OrganisationUnitModel
 import com.example.dhis2patientapp.viewmodels.organisationunit.OrganisationUnitViewModel
 import com.example.dhis2patientapp.viewmodels.organisationunit.OrganisationUnitViewModelFactory
 import com.example.dhis2patientapp.viewmodels.registerclientform.RegisterClientViewModel
 import com.example.dhis2patientapp.viewmodels.registerclientform.RegisterClientViewModelFactory
+import org.hisp.dhis.android.core.common.ValueType
 import org.hisp.dhis.mobile.ui.designsystem.component.Button
 import org.hisp.dhis.mobile.ui.designsystem.component.ButtonStyle
 import org.hisp.dhis.mobile.ui.designsystem.component.InputOrgUnit
 import org.hisp.dhis.mobile.ui.designsystem.component.InputShellState
 import org.hisp.dhis.mobile.ui.designsystem.component.InputText
+import org.hisp.dhis.mobile.ui.designsystem.component.OrgBottomSheet
+import org.hisp.dhis.mobile.ui.designsystem.component.OrgTreeItem
 import org.hisp.dhis.mobile.ui.designsystem.component.TopBar
 import org.hisp.dhis.mobile.ui.designsystem.component.TopBarActionIcon
 import org.hisp.dhis.mobile.ui.designsystem.component.TopBarType
@@ -61,7 +66,8 @@ fun RegisterClientScreen(
     )
 
     val state by viewModel.state.collectAsState()
-    val organisationUnitState by viewModel.state.collectAsState()
+    val organisationUnitState by organisationUnitViewModel.state.collectAsState()
+    var showOrganisationUnits by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         organisationUnitViewModel.loadOrganisationUnits()
@@ -140,8 +146,7 @@ fun RegisterClientScreen(
                                     if (value.isNullOrEmpty()) {
                                         organisationUnitViewModel.clearOrganisationUnit()
                                     }
-                                }
-                            )
+                                })
                         }
                         items(
 
@@ -151,7 +156,7 @@ fun RegisterClientScreen(
 
                             when (field.valueType) {
 
-                                RegistrationFieldType.TEXT -> {
+                                ValueType.TEXT -> {
                                     val inputValue by remember(field.attributeUid) {
                                         mutableStateOf(
                                             TextFieldValue(
@@ -168,7 +173,7 @@ fun RegisterClientScreen(
                                         onValueChanged = { newValue ->
                                             viewModel.updateFieldValue(
                                                 attributeUid = field.attributeUid,
-                                                value = newValue?.text ?: ""
+                                                value = newValue?.text ?: "iii"
                                             )
                                         })
                                 }
@@ -181,8 +186,28 @@ fun RegisterClientScreen(
                         }
                         item {
                             Button(
-                                style = ButtonStyle.FILLED, text = "Save", onClick = {
-                                    viewModel.registerClient(programId)
+                                style = ButtonStyle.FILLED, text = if (state.saving) {
+                                    "Saving"
+                                } else {
+                                    "Save"
+                                }, onClick = {
+                                    Log.d(
+                                        "RegisterClientScreen",
+                                        "SAVE CLICKED"
+                                    )
+                                    val organisationUnitUid =
+                                        organisationUnitState.selectedOrganisationUnit?.id
+                                    Log.d(
+                                        "RegisterClientScreen",
+                                        "Selected OU: $organisationUnitUid"
+                                    )
+                                    if (organisationUnitUid != null) {
+                                        viewModel.registerClient(
+                                            programId = programId,
+                                            organisationUnit = organisationUnitUid,
+                                        )
+
+                                    }
                                 }, enabled = !state.saving, modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -192,5 +217,94 @@ fun RegisterClientScreen(
 
             }
         }
+        if (showOrganisationUnits) {
+
+            val orgTreeItems = buildOrganisationUnitTree(
+                organisationUnits = organisationUnitState.organisationUnits,
+                selectedId = organisationUnitState.selectedOrganisationUnit?.id
+            )
+
+            OrgBottomSheet(
+                orgTreeItems = orgTreeItems,
+
+                onDismiss = {
+                    showOrganisationUnits = false
+                },
+
+                onItemClick = { uid ->
+                    // Optional
+                },
+
+                onSearch = { query ->
+                    // Optional
+                },
+
+                onItemSelected = { uid, checked ->
+
+                    if (checked) {
+
+                        val organisationUnit =
+                            organisationUnitState.organisationUnits.find { it.id == uid }
+
+                        organisationUnit?.let {
+                            organisationUnitViewModel.selectOrganisationUnit(it)
+                        }
+                    }
+                },
+
+                onDone = {
+                    showOrganisationUnits = false
+                })
+        }
     }
+}
+
+fun OrganisationUnitModel.toOrgTreeItem(
+    allOrganisationUnits: List<OrganisationUnitModel>, selectedId: String?
+): OrgTreeItem {
+
+    val hasChildren = allOrganisationUnits.any {
+        it.parentId == id
+    }
+
+    return OrgTreeItem(
+        uid = id,
+        label = name,
+        hasChildren = hasChildren,
+        selected = id == selectedId,
+        level = level,
+        selectedChildrenCount = 0,
+        canBeSelected = true
+    )
+}
+
+fun buildOrganisationUnitTree(
+    organisationUnits: List<OrganisationUnitModel>, selectedId: String?
+): List<OrgTreeItem> {
+
+    val result = mutableListOf<OrgTreeItem>()
+
+    fun addChildren(parentId: String?) {
+
+        val children = organisationUnits.filter {
+            it.parentId == parentId
+        }.sortedBy {
+            it.name
+        }
+
+        children.forEach { organisationUnit ->
+
+            result.add(
+                organisationUnit.toOrgTreeItem(
+                    allOrganisationUnits = organisationUnits, selectedId = selectedId
+                )
+            )
+
+            addChildren(organisationUnit.id)
+        }
+    }
+
+    addChildren(null)
+
+    return result
 }

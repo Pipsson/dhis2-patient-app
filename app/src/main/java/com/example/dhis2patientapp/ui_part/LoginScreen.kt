@@ -81,14 +81,15 @@ fun LoginScreen(
         ) {
             if (state.isLoading) {
 
-                CircularProgressIndicator()
+                CircularProgressIndicator(
+                    modifier =  Modifier.height(20.dp)
+                )
 
             } else {
 
                 Text("Login")
 
             }
-            Text("Login")
         }
         state.errorMessage?.let {
 

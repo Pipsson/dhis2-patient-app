@@ -15,8 +15,7 @@ data class ProgramDetailsState(
 )
 
 class ProgramDetailsViewModel(
-    private val repository: ProgramRepository
-) : ViewModel() {
+    private val repository: ProgramRepository) : ViewModel() {
     private val _state = MutableStateFlow(ProgramDetailsState())
     val state: StateFlow<ProgramDetailsState> = _state
 

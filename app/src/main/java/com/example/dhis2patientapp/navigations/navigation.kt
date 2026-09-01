@@ -1,6 +1,7 @@
 package com.example.dhis2patientapp.navigations
 
 import android.net.Uri
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -8,10 +9,10 @@ import androidx.navigation.compose.rememberNavController
 import com.example.dhis2patientapp.ui_part.HomeScreen
 import com.example.dhis2patientapp.ui_part.LoginScreen
 import com.example.dhis2patientapp.ui_part.MetadataScreen
-import com.example.dhis2patientapp.ui_part.OrganisationUnitScreen
 import com.example.dhis2patientapp.ui_part.ProgramDetailsScreen
 import com.example.dhis2patientapp.ui_part.ProgramsScreen
 import com.example.dhis2patientapp.ui_part.RegisterClientScreen
+import com.example.dhis2patientapp.ui_part.RegisteredClientsScreen
 import com.example.dhis2patientapp.ui_part.SplashScreen
 
 @Composable
@@ -50,9 +51,28 @@ fun AppNavigation() {
             )
 
         }
+        composable("registrations/{programId}") { backStackEntry ->
+            Log.d(
+                "Navigation00",
+                "REGISTRATIONS DESTINATION REACHED"
+            )
 
-        composable("organisationUnits") {
-            OrganisationUnitScreen()
+            val programId =
+                backStackEntry.arguments
+                    ?.getString("programId")
+                    ?: return@composable
+
+            RegisteredClientsScreen(
+                programId = programId,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onRegisterClient = {
+                    navController.navigate(
+                        "register/$programId"
+                    )
+                }
+            )
         }
         composable("programs") {
             ProgramsScreen(
@@ -63,8 +83,6 @@ fun AppNavigation() {
                 }
             )
         }
-
-
         composable("metadata") {
             MetadataScreen(
                 onCompleted = {
@@ -80,9 +98,7 @@ fun AppNavigation() {
             )
 
         }
-        composable(
-            "program/{programId}"
-        ) { backStackEntry ->
+        composable("program/{programId}") { backStackEntry ->
 
             val programId = backStackEntry.arguments?.getString("programId") ?: return@composable
             ProgramDetailsScreen(
@@ -90,6 +106,11 @@ fun AppNavigation() {
                     navController.popBackStack()
                 },
                 programId = programId,
+                onRegisteredClients = {
+                    navController.navigate(
+                        "registrations/$programId"
+                    )
+                },
                 onRegisterClient = {
                     navController.navigate(
                         "register/$programId"
@@ -111,8 +132,6 @@ fun AppNavigation() {
                 }
             )
         }
-
-
         composable("login") {
             LoginScreen(
                 onSuccess = {
@@ -128,7 +147,6 @@ fun AppNavigation() {
             )
 
         }
-
         composable("home") {
             HomeScreen()
         }
