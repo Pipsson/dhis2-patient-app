@@ -34,7 +34,7 @@ The application is designed to provide an offline-friendly patient registration 
 
 ## 🏗️ Architecture
 
-The application follows a **MVVM + Repository** architecture.
+The application follows an **MVVM + Repository** architecture.
 
 ```text
                     ┌─────────────────────┐
@@ -63,10 +63,11 @@ The application follows a **MVVM + Repository** architecture.
                     ┌─────────────────────┐
                     │    Compose UI       │
                     └─────────────────────┘
+```
 
-##  Application Flow
+## 🔄 Application Flow
 
-
+```text
 Application Startup
         │
         ▼
@@ -99,3 +100,157 @@ Registered Clients   Register Client
                         │
                         ▼
                   Create Enrollment
+```
+
+## 📁 Project Structure
+
+```text
+app/
+└── src/main/java/com/example/dhis2patientapp/
+    ├── data/
+    │   └── dhis2/
+    │       ├── D2Initializer.kt
+    │       ├── AuthRepository.kt
+    │       ├── ProgramRepository.kt
+    │       └── MetadataRepository.kt
+    │
+    ├── model/
+    │   ├── ProgramModel.kt
+    │   ├── RegistrationField.kt
+    │   └── RegisteredClient.kt
+    │
+    ├── ui/
+    │   ├── login/
+    │   ├── programs/
+    │   ├── registration/
+    │   ├── clients/
+    │   └── organisationunits/
+    │
+    ├── navigation/
+    │   └── AppNavigation.kt
+    │
+    ├── configuration/
+    │   └── AppConfig.kt
+    │
+    └── DHIS2Application.kt
+```
+
+## 🔐 Authentication
+
+Authentication is handled through the DHIS2 Android SDK.
+
+```kotlin
+d2.userModule().blockingLogIn(
+    username,
+    password,
+    AppConfig.SERVER_URL
+)
+```
+
+## 🧭 Navigation
+
+Navigation is handled using Navigation Compose.
+
+Example:
+
+```kotlin
+NavHost(
+    navController = navController,
+    startDestination = "splash"
+) {
+    composable("login") {
+        LoginScreen(...)
+    }
+
+    composable("programs") {
+        ProgramsScreen(...)
+    }
+
+    composable("program/{programId}") { backStackEntry ->
+        val programId =
+            backStackEntry.arguments
+                ?.getString("programId")
+
+        ProgramDetailsScreen(
+            programId = programId ?: ""
+        )
+    }
+}
+```
+
+## 💉 Dependency Management
+
+The application currently uses manual dependency injection.
+
+Repositories are created at application startup:
+
+```kotlin
+class DHIS2Application : Application() {
+
+    lateinit var d2: D2
+        private set
+
+    lateinit var authRepository: AuthRepository
+        private set
+
+    lateinit var programRepository: ProgramRepository
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+
+        d2 = D2Initializer.init(this)
+            ?: throw IllegalStateException(
+                "Unable to initialize DHIS2 SDK"
+            )
+
+        authRepository = AuthRepository(d2)
+        programRepository = ProgramRepository(d2)
+    }
+}
+```
+
+## ⚙️ Configuration
+
+Update the DHIS2 server configuration in `AppConfig.kt`:
+
+```kotlin
+object AppConfig {
+
+    const val SERVER_URL =
+        "https://play.im.dhis2.org/stable-2-43-1"
+
+    const val APP_NAME =
+        "DHIS2 Patient App"
+
+    const val APP_VERSION =
+        "1.0"
+}
+```
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+Make sure you have:
+
+- Android Studio
+- JDK compatible with the project's Gradle configuration
+- Android SDK
+- A reachable DHIS2 instance
+- Valid DHIS2 user credentials
+
+### Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+cd YOUR_REPOSITORY
+```
+
+### Open the project
+
+Open the project in Android Studio and allow Gradle to synchronize the dependencies.
+
+### Configure DHIS2
+
+Update `AppConfig.kt` with your DHIS2 instance URL.
