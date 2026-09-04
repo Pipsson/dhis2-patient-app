@@ -64,7 +64,7 @@ The application follows a **MVVM + Repository** architecture.
                     │    Compose UI       │
                     └─────────────────────┘
 
-#  Application Flow
+##  Application Flow
 
 
 Application Startup
