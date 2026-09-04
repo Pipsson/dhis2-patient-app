@@ -63,3 +63,39 @@ The application follows a **MVVM + Repository** architecture.
                     ┌─────────────────────┐
                     │    Compose UI       │
                     └─────────────────────┘
+
+#  Application Flow
+
+
+Application Startup
+        │
+        ▼
+Initialize DHIS2 SDK
+        │
+        ▼
+Authentication
+        │
+        ▼
+Metadata Synchronization
+        │
+        ▼
+Organisation Unit Selection
+        │
+        ▼
+Program Selection
+        │
+        ▼
+Program Details
+        │
+        ├───────────────┐
+        ▼               ▼
+Registered Clients   Register Client
+                        │
+                        ▼
+                 Dynamic Form
+                        │
+                        ▼
+                 Create TEI
+                        │
+                        ▼
+                  Create Enrollment
